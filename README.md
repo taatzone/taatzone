@@ -1,63 +1,45 @@
-# Hi, I'm taatzone 👋
+<!-- The art in assets/ is generated: python3 scripts/build.py -->
+<p align="center">
+  <img src="assets/header.svg" width="100%" alt="TAATZONE: building quiet tools for loud machines">
+</p>
 
-I make plugins for [Omarchy](https://omarchy.org)'s bar: small, offline tools that do one thing well. All five are reviewed and listed in the [Omarchy plugin marketplace](https://omarchyplugins.com).
+<p align="center">
+  <img src="assets/boot.svg" width="100%" alt="Boot log: quicknotes, boottime, subscriptions, plantcare, noisemeter and secondlook started; iqra-school starting">
+</p>
 
-| Plugin | What it does |
-|---|---|
-| 📝 [Quick Notes](https://github.com/taatzone/omarchy-quicknotes) | Jot a note from the bar, press Enter, done |
-| 🚀 [Boot Time](https://github.com/taatzone/omarchy-boottime) | Your boot time in the bar, and which services slow it down |
-| 💳 [Subscriptions](https://github.com/taatzone/omarchy-subscriptions) | What you pay each month and year, with a heads-up before each charge |
-| 🪴 [Plant Care](https://github.com/taatzone/omarchy-plantcare) | A watering schedule for your real plants |
-| 👂 [Noise Meter](https://github.com/taatzone/omarchy-noisemeter) | How loud your room is, in decibels; never records |
+<p align="center"><img src="assets/div-plugins.svg" width="100%" alt="ls ~/omarchy-plugins"></p>
 
-### [Quick Notes](https://github.com/taatzone/omarchy-quicknotes)
+<p align="center">
+  <a href="https://github.com/taatzone/omarchy-quicknotes"><img src="assets/card-quicknotes.svg" width="400" alt="Quick Notes"></a>
+  <a href="https://github.com/taatzone/omarchy-boottime"><img src="assets/card-boottime.svg" width="400" alt="Boot Time"></a>
+  <a href="https://github.com/taatzone/omarchy-subscriptions"><img src="assets/card-subscriptions.svg" width="400" alt="Subscriptions"></a>
+  <a href="https://github.com/taatzone/omarchy-plantcare"><img src="assets/card-plantcare.svg" width="400" alt="Plant Care"></a>
+  <a href="https://github.com/taatzone/omarchy-noisemeter"><img src="assets/card-noisemeter.svg" width="400" alt="Noise Meter"></a>
+</p>
 
-Click the icon (or press a key), type, press Enter. Notes stay on your machine in a plain JSON file.
+<p align="center"><sub>All five are reviewed and listed in the <a href="https://omarchyplugins.com">Omarchy plugin marketplace</a>. Install any of them with<br><code>omarchy plugin add https://github.com/taatzone/omarchy-&lt;name&gt; --enable</code></sub></p>
 
-<img src="https://github.com/taatzone/omarchy-quicknotes/raw/main/demo.gif" alt="Quick Notes demo" width="380">
+<p align="center"><img src="assets/div-builds.svg" width="100%" alt="ls ~/builds"></p>
 
-```bash
-omarchy plugin add https://github.com/taatzone/omarchy-quicknotes --enable
-```
+<p align="center">
+  <a href="https://github.com/taatzone/secondlook"><img src="assets/card-secondlook.svg" width="400" alt="Second Look"></a>
+  <a href="https://github.com/taatzone/iqra-school-system"><img src="assets/card-iqra-school.svg" width="400" alt="Iqra School System"></a>
+</p>
 
-### [Boot Time](https://github.com/taatzone/omarchy-boottime)
+<p align="center"><img src="assets/div-demos.svg" width="100%" alt="./demo --all"></p>
 
-Boot duration in the bar. Click for every phase, how this boot compares with your usual one, a 10-boot chart, and the slowest services.
+<details>
+<summary><b>&gt; see the plugins run</b></summary>
+<br>
 
-<img src="https://github.com/taatzone/omarchy-boottime/raw/main/demo.gif" alt="Boot Time demo" width="340">
+| Quick Notes | Plant Care |
+|:---:|:---:|
+| <img src="assets/demo-quicknotes.gif" width="380" alt="Typing a note into Quick Notes"> | <img src="assets/demo-plantcare.gif" width="380" alt="Adding a plant in Plant Care"> |
+| **Subscriptions** | **Noise Meter** |
+| <img src="assets/demo-subscriptions.gif" width="380" alt="Adding a subscription; totals update"> | <img src="assets/demo-noisemeter.gif" width="380" alt="Noise Meter showing the room level and chart"> |
+| **Boot Time** | |
+| <img src="assets/demo-boottime.gif" width="340" alt="Boot Time card with phases, trend and slowest services"> | <br><b>more coming.</b><br><sub>plugins are the start.</sub> |
 
-```bash
-omarchy plugin add https://github.com/taatzone/omarchy-boottime --enable
-```
+</details>
 
-### [Subscriptions](https://github.com/taatzone/omarchy-subscriptions)
-
-Monthly and yearly totals, every renewal date, and the next charge's name in the bar three days ahead. Fully offline.
-
-<img src="https://github.com/taatzone/omarchy-subscriptions/raw/main/demo.gif" alt="Subscriptions demo" width="400">
-
-```bash
-omarchy plugin add https://github.com/taatzone/omarchy-subscriptions --enable
-```
-
-### [Plant Care](https://github.com/taatzone/omarchy-plantcare)
-
-Each plant gets its own watering interval. The bar counts what needs water today; one click marks it watered.
-
-<img src="https://github.com/taatzone/omarchy-plantcare/raw/main/demo.gif" alt="Plant Care demo" width="380">
-
-```bash
-omarchy plugin add https://github.com/taatzone/omarchy-plantcare --enable
-```
-
-### [Noise Meter](https://github.com/taatzone/omarchy-noisemeter)
-
-Approximate dB from your microphone, with a one-minute chart. Off until you click it, never records, visible in the volume mixer while listening.
-
-<img src="https://github.com/taatzone/omarchy-noisemeter/raw/main/demo.gif" alt="Noise Meter demo" width="400">
-
-```bash
-omarchy plugin add https://github.com/taatzone/omarchy-noisemeter --enable
-```
-
-Found a bug or have an idea? Open an issue on the plugin's repo. Stars help other Omarchy users find these plugins ⭐
+<p align="center"><sub><code>&gt; found a bug or have an idea? open an issue on the repo. a ⭐ keeps the rain falling.</code></sub></p>
