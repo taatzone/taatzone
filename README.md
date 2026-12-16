@@ -43,4 +43,4 @@
   <a href="https://www.linkedin.com/in/taatzone"><img src="https://img.shields.io/badge/linkedin-taatzone-0b3d1c?style=flat-square&labelColor=020a04&logo=linkedin&logoColor=00ff41" alt="linkedin: taatzone"></a>
 </p>
 
-<p align="center"><sub><code>&gt; found a bug or have an idea? open an issue on the repo. a ⭐ keeps the rain falling.</code></sub></p>
+<p align="center"><sub><code>&gt; found a bug or have an idea? open an issue on the repo. a ⭐ keeps the lights on.</code></sub></p>

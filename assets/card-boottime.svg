@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="430" height="176" viewBox="0 0 430 176" role="img" aria-labelledby="t">
 <title id="t">Boot Time: Boot time in the bar: every phase, a 10-boot chart, the slowest services.</title>
 <style>
-@keyframes fall { from { transform: translateY(-99px); } to { transform: translateY(176px); } } .col { animation: fall linear infinite; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace; }
 text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace; white-space: pre; }
 @keyframes pulse { 50% { opacity: 0.35; } }
 .live { animation: pulse 2.2s ease-in-out infinite; }
@@ -10,12 +9,6 @@ text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans 
 <defs><clipPath id="c"><rect width="430" height="176" rx="12"/></clipPath><pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.2"/></pattern></defs>
 <g clip-path="url(#c)">
 <rect width="430" height="176" fill="#020a04"/>
-<g transform="translate(346,0)"><text class="col" style="animation-duration:8.88s;animation-delay:-6.4s" font-size="11" opacity="0.3"><tspan x="8.4" dy="11" fill="#003b14">8</tspan><tspan x="8.4" dy="11" fill="#003b14">1</tspan><tspan x="8.4" dy="11" fill="#003b14">:</tspan><tspan x="8.4" dy="11" fill="#0b7a32">+</tspan><tspan x="8.4" dy="11" fill="#0b7a32">3</tspan><tspan x="8.4" dy="11" fill="#0b7a32">}</tspan><tspan x="8.4" dy="11" fill="#0b7a32">Q</tspan><tspan x="8.4" dy="11" fill="#00ff41">&lt;</tspan><tspan x="8.4" dy="11" fill="#b8ffc9">4</tspan></text>
-<text class="col" style="animation-duration:12.26s;animation-delay:-6.04s" font-size="11" opacity="0.3"><tspan x="25.2" dy="11" fill="#003b14">$</tspan><tspan x="25.2" dy="11" fill="#003b14">$</tspan><tspan x="25.2" dy="11" fill="#003b14">1</tspan><tspan x="25.2" dy="11" fill="#0b7a32">&gt;</tspan><tspan x="25.2" dy="11" fill="#0b7a32">7</tspan><tspan x="25.2" dy="11" fill="#0b7a32">%</tspan><tspan x="25.2" dy="11" fill="#0b7a32">|</tspan><tspan x="25.2" dy="11" fill="#00ff41">0</tspan><tspan x="25.2" dy="11" fill="#b8ffc9">2</tspan></text>
-<text class="col" style="animation-duration:10.01s;animation-delay:-4.53s" font-size="11" opacity="0.3"><tspan x="42.0" dy="11" fill="#003b14">=</tspan><tspan x="42.0" dy="11" fill="#003b14">{</tspan><tspan x="42.0" dy="11" fill="#003b14">3</tspan><tspan x="42.0" dy="11" fill="#0b7a32">2</tspan><tspan x="42.0" dy="11" fill="#0b7a32">|</tspan><tspan x="42.0" dy="11" fill="#0b7a32">;</tspan><tspan x="42.0" dy="11" fill="#0b7a32">\</tspan><tspan x="42.0" dy="11" fill="#00ff41">X</tspan><tspan x="42.0" dy="11" fill="#b8ffc9">*</tspan></text>
-<text class="col" style="animation-duration:11.8s;animation-delay:-6.68s" font-size="11" opacity="0.3"><tspan x="58.8" dy="11" fill="#003b14">0</tspan><tspan x="58.8" dy="11" fill="#003b14">}</tspan><tspan x="58.8" dy="11" fill="#003b14">/</tspan><tspan x="58.8" dy="11" fill="#0b7a32">%</tspan><tspan x="58.8" dy="11" fill="#0b7a32">[</tspan><tspan x="58.8" dy="11" fill="#0b7a32">7</tspan><tspan x="58.8" dy="11" fill="#0b7a32">[</tspan><tspan x="58.8" dy="11" fill="#00ff41">&lt;</tspan><tspan x="58.8" dy="11" fill="#b8ffc9">#</tspan></text>
-<text class="col" style="animation-duration:10.62s;animation-delay:-2.0s" font-size="11" opacity="0.3"><tspan x="75.6" dy="11" fill="#003b14">1</tspan><tspan x="75.6" dy="11" fill="#003b14">?</tspan><tspan x="75.6" dy="11" fill="#003b14">1</tspan><tspan x="75.6" dy="11" fill="#0b7a32">&gt;</tspan><tspan x="75.6" dy="11" fill="#0b7a32">;</tspan><tspan x="75.6" dy="11" fill="#0b7a32">+</tspan><tspan x="75.6" dy="11" fill="#0b7a32">0</tspan><tspan x="75.6" dy="11" fill="#00ff41">*</tspan><tspan x="75.6" dy="11" fill="#b8ffc9">5</tspan></text></g>
-<rect x="320" width="110" height="176" fill="url(#fadeR)"/>
 <text x="22" y="38" fill="#00ff41" font-size="20" font-weight="700">[^] Boot Time</text>
 <text x="22" y="60" fill="#0b7a32" font-size="12">omarchy plugin  ·  QML · systemd</text>
 <text x="22" y="92" fill="#b8ffc9" font-size="14">Boot time in the bar: every phase, a</text><text x="22" y="112" fill="#b8ffc9" font-size="14">10-boot chart, the slowest services.</text>
@@ -23,6 +16,5 @@ text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans 
 <text x="38" y="161" fill="#0b7a32" font-size="12">pid 1379  running  →  github.com/taatzone</text>
 <rect width="430" height="176" fill="url(#scan)"/>
 </g>
-<defs><linearGradient id="fadeR" x1="0" x2="1"><stop offset="0" stop-color="#020a04" stop-opacity="1"/><stop offset="0.6" stop-color="#020a04" stop-opacity="0"/></linearGradient></defs>
 <rect x="0.5" y="0.5" width="429" height="175" rx="11.5" fill="none" stroke="#0b7a32" stroke-opacity="0.75"/>
 </svg>
