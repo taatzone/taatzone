@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/boot.svg" width="100%" alt="Boot log: quicknotes, boottime, subscriptions, plantcare, noisemeter and secondlook started; iqra-school starting">
+  <img src="assets/boot.svg" width="100%" alt="Boot log: quicknotes, boottime, subscriptions, plantcare and noisemeter started">
 </p>
 
 <p align="center"><img src="assets/div-plugins.svg" width="100%" alt="ls ~/omarchy-plugins"></p>
@@ -18,13 +18,6 @@
 </p>
 
 <p align="center"><sub>All five are reviewed and listed in the <a href="https://omarchyplugins.com">Omarchy plugin marketplace</a>. Install any of them with<br><code>omarchy plugin add https://github.com/taatzone/omarchy-&lt;name&gt; --enable</code></sub></p>
-
-<p align="center"><img src="assets/div-builds.svg" width="100%" alt="ls ~/builds"></p>
-
-<p align="center">
-  <a href="https://github.com/taatzone/secondlook"><img src="assets/card-secondlook.svg" width="400" alt="Second Look"></a>
-  <a href="https://github.com/taatzone/iqra-school-system"><img src="assets/card-iqra-school.svg" width="400" alt="Iqra School System"></a>
-</p>
 
 <p align="center"><img src="assets/div-demos.svg" width="100%" alt="./demo --all"></p>
 

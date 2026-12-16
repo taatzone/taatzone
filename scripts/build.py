@@ -98,8 +98,6 @@ UNITS = [
     ("OK", "subscriptions", "what you pay, before you pay it"),
     ("OK", "plantcare", "real plants, watered on time"),
     ("OK", "noisemeter", "room loudness in dB, never records"),
-    ("OK", "secondlook", "scam checker that explains every warning"),
-    ("WAIT", "iqra-school", "online school system, in development"),
 ]
 
 
@@ -124,7 +122,7 @@ def boot():
     y = top + len(rows) * line + 12
     rows.append(f'<text class="late" x="28" y="{y}" style="animation-delay:{t + 0.2:.2f}s" fill="{PALE}">'
                 f'Startup finished in <tspan fill="{GREEN}" font-weight="700">21.7s</tspan>. '
-                f'{len(UNITS) - 1} units running, more loading.</text>')
+                f'{sum(u[0] == "OK" for u in UNITS)} units running, more loading.</text>')
     rows.append(f'<text class="late" x="28" y="{y + line + 4}" style="animation-delay:{t + 0.6:.2f}s" fill="{GREEN}">'
                 f'taatzone@zion:~$ <tspan class="cursor">█</tspan></text>')
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-labelledby="t d">
@@ -156,8 +154,6 @@ CARDS = [
     ("subscriptions", "Subscriptions", "QML", "Monthly and yearly totals, and a heads-up three days before each charge.", "omarchy plugin", "[$]"),
     ("plantcare", "Plant Care", "QML", "A watering interval per plant; the bar counts what needs water today.", "omarchy plugin", "[*]"),
     ("noisemeter", "Noise Meter", "QML · ffmpeg", "Room loudness in dB with a one-minute chart. Off until clicked, never records.", "omarchy plugin", "[~]"),
-    ("secondlook", "Second Look", "Python", "Offline scam checker for texts and emails that explains every warning.", "cli tool", "[?]"),
-    ("iqra-school", "Iqra School", "React · Express · Postgres", "Arabic, right-to-left online school: students, teachers, classes, payments.", "web app · wip", "[@]"),
 ]
 
 
@@ -222,7 +218,7 @@ def main():
     (OUT / "boot.svg").write_text(boot())
     for i, c in enumerate(CARDS):
         (OUT / f"card-{c[0]}.svg").write_text(card(*c, pid=1337 + i * 42))
-    for slug, label in [("plugins", "ls ~/omarchy-plugins"), ("builds", "ls ~/builds"), ("demos", "./demo --all")]:
+    for slug, label in [("plugins", "ls ~/omarchy-plugins"), ("demos", "./demo --all")]:
         (OUT / f"div-{slug}.svg").write_text(divider(label))
 
 
