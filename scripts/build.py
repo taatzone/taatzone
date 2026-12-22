@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Builds the profile: a building where every plugin has a window.
+"""Builds the profile: one blueprint sheet that draws itself, with a figure for every plugin.
 
-One picture, drawn twice (night for GitHub's dark theme, day for light) and cut into
-slices so every window, shop and train car is its own link.
+Drawn once per theme (blueprint for GitHub's dark theme, ink on white paper for light), then
+cut into slices so every figure and every box in the title block is its own link.
 
 Run: python3 scripts/build.py
 Reads the plugins and links from the site's repo, kept next to this one (../taatzone-site).
-The rooms are in src/rooms/<plugin id>.svg, each drawn on a 112 x 100 canvas.
+src/mono.woff2 is JetBrains Mono (SIL Open Font License), cut down to the letters used here.
 """
 import base64
 import importlib.util
+import math
 from html import escape
 from pathlib import Path
 
@@ -18,275 +19,265 @@ OUT = ROOT / "assets"
 spec = importlib.util.spec_from_file_location("site_build", ROOT.parent / "taatzone-site/build.py")
 site = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(site)
-PLUGINS, ICONS = site.PLUGINS, site.ICONS
-LINKS = {s["key"]: s for s in site.socials()}
+PLUGINS = site.PLUGINS
+LINKS = {s["key"]: s["url"] for s in site.socials()}
 URL = site.SITE["url"]
+LINE = "Building quiet tools for loud machines."
 
-W, L, R, COLS = 880, 65, 815, 5                 # the inside of the building runs from L to R
-SLOT = (R - L) / COLS
-ROWS = -(-len(PLUGINS) // COLS)
-ROOF, FLOOR = 306, 154                          # where the roof is, and how tall a floor is
-SHOPS = ROOF + 14 + ROWS * FLOOR
-STREET, METRO = SHOPS + 176, SHOPS + 176 + 104
-END = METRO + 128
-FONT = "font-family=\"system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif\""
+W, L, R = 880, 30, 850                          # the sheet, and the drawing area inside its frame
+FIGS, ROW, WORK, TITLE, END = 372, 156, 684, 822, 906
 
-NIGHT = dict(sky=("#15103c", "#4b2a78", "#e3707c"), far="#3f2468", mid="#2d1a52", wall="#37225f", wall2="#2a1a4e", trim="#4d3482", frame="#1a0f35",
-             label="#ffe2ad", shop="#ffdf9e", ink="#2a1a4e", pave="#4a3a70", road="#1b1230", line="#8d7bb8", soil="#120b22", tunnel="#241a3d", lamp="#ffe28a")
-DAY = dict(sky=("#3fa9ee", "#93d8fb", "#fdf0d0"), far="#a9d3e6", mid="#7fb8d3", wall="#c94f38", wall2="#ae3f2b", trim="#fff1dc", frame="#6d2a22",
-           label="#fff6e6", shop="#fff3d4", ink="#4a1d18", pave="#d9d3c5", road="#6f7681", line="#fff", soil="#8a5a3c", tunnel="#4a3a36", lamp="#e8e4d8")
+NIGHT = dict(paper="#0c3158", edge="#0a2a4c", ink="#f2f8ff", thin="#8fbbe6", grid="#ffffff", g1=".045", g2=".10", red="#ffb38a", plate="#f2f8ff", plateink="#0c3158")
+DAY = dict(paper="#fbfcfd", edge="#fbfcfd", ink="#123f7a", thin="#5b86bb", grid="#1d5aa6", g1=".07", g2=".15", red="#c8452b", plate="#123f7a", plateink="#ffffff")
 
-CSS = """.sw,.sp,.se,.bl,.ri,.dr,.b{transform-box:fill-box}
-.sw{transform-origin:50% 100%;animation:sway 3.4s ease-in-out infinite}.sp{transform-origin:50% 100%;animation:spin 4s linear infinite}
-.bl{animation:blink 1.2s steps(1) infinite}.ri{animation:rise 2.4s infinite}.dr{animation:drop 1.7s ease-in infinite}
-.se{transform-origin:100% 50%;animation:sweep 4s ease-in-out infinite}
-@keyframes sway{50%{transform:rotate(5deg)}}@keyframes spin{to{transform:rotate(1turn)}}@keyframes blink{50%{opacity:.1}}
-@keyframes rise{from{opacity:0;transform:translate(0,8px)}40%{opacity:1}to{opacity:0;transform:translate(8px,-22px)}}
-@keyframes drop{from{transform:translateY(-30px)}60%,to{transform:none}}@keyframes sweep{50%{transform:rotate(-24deg)}}
-"""
-CALM = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
+CSS = """text{font-family:mono,ui-monospace,monospace;font-weight:500}
+.d{stroke-dasharray:100;animation:d .9s cubic-bezier(.5,0,.3,1) backwards}@keyframes d{from{stroke-dashoffset:100}}
+.f{animation:f .5s ease-out backwards}@keyframes f{from{opacity:0}}
+.i,.t{fill:none;stroke-linejoin:round;stroke-linecap:round}.i{stroke:INK;stroke-width:1.7}.t{stroke:THIN;stroke-width:.9}
+.c{stroke-dasharray:9 3 2 3}.h{stroke-dasharray:4 3}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.pen{opacity:0}}"""
 
 
-def rect(x, y, w, h, fill, more=""):
-    return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="{fill}" {more}/>'
+def grid(c):
+    return (f'<defs><pattern id="g" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="{c["grid"]}" stroke-opacity="{c["g1"]}"/></pattern>'
+            f'<pattern id="G" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="{c["grid"]}" stroke-opacity="{c["g2"]}"/></pattern>'
+            f'<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="{c["thin"]}" stroke-width="1.5"/></pattern></defs>')
 
 
-def text(x, y, size, fill, s, weight=700, anchor="middle", more=""):
-    return f'<text x="{x:g}" y="{y:g}" font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="{anchor}" {FONT} {more}>{escape(s)}</text>'
+def frame(c):
+    """The sheet itself: paper, squares, and the ruled border with its zone marks."""
+    out = f'<rect x=".75" y=".75" width="{W - 1.5}" height="{END - 1.5}" rx="4" fill="{c["paper"]}" stroke="{c["thin"]}" stroke-opacity=".6"/><rect x="{L - 20}" y="10" width="{W - 20}" height="{END - 20}" fill="url(#g)"/><rect x="10" y="10" width="{W - 20}" height="{END - 20}" fill="url(#G)"/>'
+    out += f'<rect class="t" x="10" y="10" width="{W - 20}" height="{END - 20}"/><rect class="i" x="{L}" y="30" width="{R - L}" height="{END - 60}"/>'
+    for i in range(8):
+        x = L + (R - L) / 8 * (i + .5)
+        tick = "".join(f'<path class="t" d="M{L + (R - L) / 8 * i:.1f} {a}v20"/>' for a in (10, END - 30)) if i else ""
+        out += tick + "".join(f'<text x="{x:.1f}" y="{y}" font-size="10" text-anchor="middle" fill="{c["thin"]}">{i + 1}</text>' for y in (24, END - 16))
+    for i in range(6):
+        y = 30 + (END - 60) / 6 * (i + .5)
+        tick = "".join(f'<path class="t" d="M{a} {30 + (END - 60) / 6 * i:.1f}h20"/>' for a in (10, R)) if i else ""
+        out += tick + "".join(f'<text x="{x}" y="{y + 4:.1f}" font-size="10" text-anchor="middle" fill="{c["thin"]}">{"ABCDEF"[i]}</text>' for x in (20, W - 20))
+    # ruled lines between the figures
+    for y in (FIGS, FIGS + ROW, WORK, TITLE):
+        out += f'<path class="{"i" if y in (FIGS, TITLE) else "t"}" d="M{L} {y}H{R}"/>'
+    for i in range(1, 5):
+        out += f'<path class="t" d="M{L + (R - L) / 5 * i:.1f} {FIGS}V{WORK}"/><path class="i" d="M{L + (R - L) / 5 * i:.1f} {TITLE}V{END - 30}"/>'
+    for i in range(1, 4):
+        out += f'<path class="t" d="M{L + (R - L) / 4 * i:.1f} {WORK}V{TITLE}"/>'
+    return out
 
 
-def scene(c):
-    """What every slice shares: sky, far houses and the walls. All slices use the same coordinates."""
-    a, b, d = c["sky"]
-    return (f'<defs><linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{STREET}"><stop stop-color="{a}"/><stop offset=".45" stop-color="{b}"/><stop offset="1" stop-color="{d}"/></linearGradient></defs>'
-            + rect(0, 0, W, STREET, "url(#sky)")
-            + f'<path fill="{c["far"]}" d="M0 {STREET}V300h38v-46h50v70h60V236h70v90h70v-60h60v60h230v-84h64v70h50v-96h66v60h50v-30h72V{STREET}z"/>'
-            + f'<path fill="{c["mid"]}" d="M0 {STREET}V470h24v-60h40V{STREET}zM816 {STREET}V390h30v50h34V{STREET}z"/>'
-            + rect(L - 15, ROOF, R - L + 30, STREET - ROOF, c["wall"]) + rect(R - 9, ROOF, 24, STREET - ROOF, c["wall2"]))
-
-
-def save(name, mode, x, y, w, h, body, label, css=""):
-    extra = CSS if "class=" in body else ""
+def save(name, mode, c, x, y, w, h, body, label, css=""):
+    font = base64.b64encode((ROOT / "src/mono.woff2").read_bytes()).decode()
+    style = (CSS + css).replace("INK", c["ink"]).replace("THIN", c["thin"])
     (OUT / f"{name}-{mode}.svg").write_text(
-        f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w:g}" height="{h:g}" viewBox="{x:g} {y:g} {w:g} {h:g}" role="img" aria-label="{escape(label)}">'
-        f"<style>{extra}{css}{CALM}</style>{body}</svg>\n")
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{x} {y} {w} {h}" role="img" aria-label="{escape(label)}">'
+        f"<style>@font-face{{font-family:mono;src:url(data:font/woff2;base64,{font}) format('woff2')}}{style}</style>{grid(c)}{frame(c)}{body}</svg>\n")
 
 
-# ---- the sky, the sign and the roof ------------------------------------------------
-TUBES = {  # each letter bent from glass tube: path and width
-    "t": ("M15-86V-18Q15 0 32 0H38M0-58H36", 38), "a": ("M7-50Q14-60 28-60Q48-60 48-40V0M48-34H25Q4-34 4-17Q4 0 22 0Q40 0 48-14", 52),
-    "z": ("M3-58H44L3 0H47", 48), "o": ("M28-60C13-60 4-48 4-30S13 0 28 0S52-12 52-30S43-60 28-60z", 56),
-    "n": ("M4 0V-60M4-36Q7-60 27-60Q48-60 48-38V0", 52), "e": ("M5-32H51Q50-60 28-60Q4-60 4-30Q4 0 29 0Q43 0 50-11", 54)}
+def text(x, y, s, size, fill, anchor="middle", more=""):
+    return f'<text x="{x:g}" y="{y:g}" font-size="{size}" text-anchor="{anchor}" fill="{fill}" {more}>{escape(s)}</text>'
 
 
-def sky(mode, c):
-    night = mode == "night"
-    out = scene(c)
-    if night:
-        out += "".join(f'<circle class="{"tw" if i % 3 == 0 else ""}" style="animation-delay:-{i * .37 % 4:.1f}s" cx="{i * 197.3 % W:.0f}" cy="{i * 83.7 % 210:.0f}" r="{1 + i % 3 * .5}" fill="#fff" opacity="{.35 + i * 37 % 10 / 16:.2f}"/>' for i in range(60))
-        out += '<circle cx="764" cy="98" r="60" fill="#ffe9c9" opacity=".12"/><circle cx="764" cy="98" r="44" fill="#ffe9c9"/><g fill="#ecd0a4"><circle cx="750" cy="88" r="9"/><circle cx="777" cy="104" r="6"/><circle cx="757" cy="117" r="5"/></g>'
-        out += '<path class="star" d="M0 0l70-26" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'
+def line(d, cls="i", at=None, more=""):
+    """A line that is drawn at the given second."""
+    if at is None:
+        return f'<path class="{cls}" d="{d}" {more}/>'
+    if "c" in cls.split() or "h" in cls.split():     # dashed lines can only fade in
+        return f'<path class="{cls} f" style="animation-delay:{at:.2f}s" d="{d}" {more}/>'
+    return f'<path class="{cls} d" pathLength="100" style="animation-delay:{at:.2f}s" d="{d}" {more}/>'
+
+
+def measure(x0, y0, x1, y1, label, c, at, side=0):
+    """A dimension line with arrow heads. side: which way a vertical one puts its number."""
+    if y0 == y1:
+        heads = f"M{x0 + 8} {y0 - 3}L{x0} {y0}L{x0 + 8} {y0 + 3}M{x1 - 8} {y0 - 3}L{x1} {y0}L{x1 - 8} {y0 + 3}"
+        w = len(label) * 6.6 + 10
+        mid = (x0 + x1) / 2
+        shaft, note = f"M{x0} {y0}H{mid - w / 2:.1f}M{mid + w / 2:.1f} {y0}H{x1}", text(mid, y0 + 4, label, 11, c["ink"])
     else:
-        out += '<g class="sun"><circle cx="764" cy="98" r="62" fill="#fff3b0" opacity=".45"/><circle cx="764" cy="98" r="44" fill="#ffd94a"/></g>'
-        cloud = '<path d="M20 40a20 20 0 0 1 4-39.6A30 30 0 0 1 80-6a24 24 0 0 1 34 14a16 16 0 0 1-2 32z" fill="#fff"/>'
-        out += "".join(f'<g class="cl" style="animation-duration:{t}s;animation-delay:-{t * p:.0f}s"><g transform="translate({x} {y}) scale({s})">{cloud}</g></g>' for x, y, s, t, p in ((120, 40, .9, 90, .5), (420, 108, .6, 120, .5), (640, 30, .75, 105, .52)))
-    # the plane and its banner; it starts half way so the line can be read at once
-    line = site.SITE["tagline"]
-    prop = '<path class="b" style="animation:prop .12s linear infinite" d="M688 40v36" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'
-    out += f"""<g class="fly"><g class="bob"><path d="M560 58h42" stroke="{'#fff' if night else '#4a1d18'}" stroke-width="2"/>
-<path d="M118 36q55-9 110 0t110 0t110 0t112 0v44q-56 9-112 0t-110 0t-110 0t-110 0l16-22z" fill="#fffaf0"/>{text(346, 66, 23, "#2a1a4e", line, 700, more='textLength="404" lengthAdjust="spacingAndGlyphs"')}
-<path d="M600 56q4-22 14-24l8 14q40-10 60 6q8 7 0 12q-36 16-66 6z" fill="#ff5c4a"/><path d="M640 46q4-14 18-12q10 2 12 14z" fill="#bfeaff"/><path d="M632 62l26-3-20 24h-14z" fill="#c93a30"/>{prop}</g></g>"""
-    # me, looking over the edge
-    face = base64.b64encode((ROOT / "src/avatar.jpg").read_bytes()).decode()
-    out += (f'<clipPath id="edge"><path d="M0 0H{W}V{ROOF - 1}H0z"/></clipPath><clipPath id="head"><ellipse cx="124" cy="134" rx="67" ry="91"/></clipPath>'
-            f'<g clip-path="url(#edge)"><g class="peek"><g transform="translate(690 {ROOF - 118}) scale(.6)"><image width="256" height="256" clip-path="url(#head)" xlink:href="data:image/jpeg;base64,{face}"/><ellipse cx="124" cy="134" rx="67" ry="91" fill="none" stroke="#fff" stroke-width="7"/></g></g></g>')
-    # the sign on its scaffold
-    x, tubes = 128, ""
-    out += f'<g stroke="{c["frame"]}" stroke-width="5">' + "".join(f'<path d="M{sx} {ROOF}V{ROOF - 34}"/>' for sx in range(130, 640, 63)) + f'<path d="M112 {ROOF - 34}H650"/><path d="M130 {ROOF}l63-34M571 {ROOF}l63-34" stroke-width="3"/></g>'
+        heads = f"M{x0 - 3} {y0 + 8}L{x0} {y0}L{x0 + 3} {y0 + 8}M{x0 - 3} {y1 - 8}L{x0} {y1}L{x0 + 3} {y1 - 8}"
+        shaft, note = f"M{x0} {y0}V{y1}", text(x0 + side * 6, (y0 + y1) / 2 + 4, label, 11, c["ink"], "start" if side > 0 else "end")
+    return f'<g class="f" style="animation-delay:{at:.2f}s"><path class="t" d="{shaft}{heads}"/>{note}</g>'
+
+
+# ---- the name, built from straight lines and arcs ------------------------------------------
+LETTERS = {  # centre line, width, the circles it is built on
+    "t": ("M15-86V-18Q15 0 32 0H38M0-60H36", 38, [(32, -17, 17, 17)]),
+    "a": ("M7-50Q14-60 27-60Q48-60 48-40V0M48-35H26Q4-35 4-17.500Q4 0 24 0Q40 0 48-14", 52, [(26, -17.5, 22, 17.5), (27, -39, 21, 21)]),
+    "z": ("M3-60H44L3 0H47", 48, []), "o": ("M28-60A24 30 0 0 0 28 0A24 30 0 0 0 28-60z", 56, [(28, -30, 24, 30)]),
+    "n": ("M4 0V-60M4-36A22 24 0 0 1 48-36V0", 52, [(26, -36, 22, 24)]), "e": ("M5-31H51A23.500 29 0 1 0 47-11", 54, [(28, -30, 23.5, 30)])}
+
+
+def sheet(mode, c):
+    k, gap, half = 1.3, 24, 7.6                 # scale, space between letters, half a stroke
+    total = sum(LETTERS[ch][1] for ch in "taatzone") + gap * 7
+    x0, base = (W - total * k) / 2, 236
+    left, right, xh, asc = x0 - half * k, x0 + total * k + half * k, base - (60 + half) * k, base - (86 + half) * k
+    low = base + half * k
+    out = text(L + 16, 54, "TAATZONE", 11, c["thin"], "start") + text(R - 16, 54, "SCALE 1:1", 11, c["thin"], "end")
+    # guide lines
+    for n, y in enumerate((asc, xh, low)):
+        out += line(f"M{L} {y:.1f}H{R}", "t", .15 + n * .18)
+    for n, y in enumerate((base, base - 60 * k)):
+        out += line(f"M{L + 40} {y:.1f}H{R - 40}", "t c", .5 + n * .1, 'opacity=".6"')
+    circles = skeleton = edge = hatch = loud = ""
+    x, stops = 0, []
     for i, ch in enumerate("taatzone"):
-        d, w = TUBES[ch]
-        at = f'transform="translate({x} {ROOF - 48})"'
-        if night:
-            tubes += (f'<g {at} fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="{d}" stroke="#5a3b86" stroke-width="9"/>'
-                      f'<g class="on{" bad" if i == 5 else ""}" style="animation-delay:{.5 + i * .17:.2f}s{",4s" if i == 5 else ""}"><path d="{d}" stroke="#ff5fa2" stroke-width="26" opacity=".16"/><path d="{d}" stroke="#ff5fa2" stroke-width="15" opacity=".42"/><path d="{d}" stroke="#fff0f6" stroke-width="7"/></g></g>')
-        else:
-            tubes += f'<g {at} fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="{d}" transform="translate(4 5)" stroke="{c["frame"]}" stroke-width="15"/><path d="{d}" stroke="#fff" stroke-width="13"/></g>'
-        x += w + 18
-    out += tubes
-    out += rect(L - 23, ROOF - 2, R - L + 46, 16, c["trim"])
-    # a cat walks the edge, turns round and walks back
-    cat = "#120b28" if night else "#33241f"
-    out += (f'<g class="walk"><g class="turn b"><g transform="translate(80 {ROOF - 2})" fill="{cat}"><path class="sw" d="M3-16q-14-8-9-24" fill="none" stroke="{cat}" stroke-width="5" stroke-linecap="round"/>'
-            '<rect x="0" y="-22" width="36" height="14" rx="7"/><circle cx="38" cy="-25" r="9"/><path d="M31-29l1-12 7 6zM39-33l7-7v11z"/>'
-            + "".join(f'<path class="leg" style="animation-delay:-{k * .2}s" d="M{lx}-12V0" stroke="{cat}" stroke-width="4.5" stroke-linecap="round"/>' for k, lx in enumerate((5, 12, 26, 33)))
-            + f'<circle cx="41" cy="-26" r="1.6" fill="{"#ffe14a" if night else "#fff"}"/></g></g></g>')
-    css = f""".fly{{animation:fly 34s linear -17s infinite}}@keyframes fly{{from{{transform:translateX(-800px)}}to{{transform:translateX(800px)}}}}
-.bob{{animation:bob 3s ease-in-out infinite}}@keyframes bob{{50%{{transform:translateY(7px)}}}}@keyframes prop{{50%{{transform:scaleY(.2)}}}}.b{{transform-origin:50% 50%}}
-.tw{{animation:tw 4s ease-in-out infinite}}@keyframes tw{{50%{{opacity:.1}}}}.star{{opacity:0;animation:shoot 11s 3s linear infinite}}@keyframes shoot{{0%{{opacity:0;transform:translate(560px,20px)}}1%{{opacity:1}}6%{{opacity:0;transform:translate(180px,161px)}}100%{{opacity:0}}}}
-.on{{animation:neon .8s steps(1) backwards}}.bad{{animation:neon .8s steps(1) backwards,bad 7s steps(1) infinite}}@keyframes neon{{0%{{opacity:0}}20%{{opacity:1}}35%{{opacity:.1}}55%{{opacity:1}}65%{{opacity:.3}}80%{{opacity:1}}}}@keyframes bad{{0%{{opacity:1}}90%{{opacity:.2}}92%{{opacity:1}}94%{{opacity:.1}}97%{{opacity:1}}}}
-.peek{{animation:peek 16s ease-in-out infinite}}@keyframes peek{{0%,62%{{transform:none}}68%,80%{{transform:translateY(112px)}}86%,100%{{transform:none}}}}
-.walk{{animation:walk 30s linear infinite}}@keyframes walk{{0%,100%{{transform:none}}48%,52%{{transform:translateX(560px)}}}}.turn{{animation:turn 30s steps(1) infinite}}@keyframes turn{{0%{{transform:none}}50%{{transform:scaleX(-1)}}}}
-.leg{{animation:leg .8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}}@keyframes leg{{0%,100%{{transform:rotate(-20deg)}}50%{{transform:rotate(20deg)}}}}
-.cl{{animation:cloud linear infinite}}@keyframes cloud{{from{{transform:translateX(-500px)}}to{{transform:translateX(500px)}}}}"""
-    save("sky", mode, 0, 0, W, ROOF + 14, out, "taatzone: building quiet tools for loud machines", css)
+        d, w, rounds = LETTERS[ch]
+        at = 1 + i * .3
+        g = f'<g transform="translate({x0 + x * k:.1f} {base}) scale({k})">'
+        stops.append(x0 + (x + w / 2) * k)
+        circles += g + "".join(f'<g class="f" style="animation-delay:{at - .2:.2f}s"><ellipse class="t" style="stroke-width:.75" cx="{a}" cy="{b}" rx="{p}" ry="{q}"/><path class="t c" style="stroke-width:.6" d="M{a - p - 9} {b}h{2 * p + 18}M{a} {b - q - 9}v{2 * q + 18}"/></g>' for a, b, p, q in rounds) + "</g>"
+        edge += g + f'<g class="f" style="animation-delay:{3.5 + i * .07:.2f}s"><path d="{d}" fill="none" stroke="{c["ink"]}" stroke-width="{2 * half}" stroke-linejoin="round" stroke-linecap="round"/><path d="{d}" fill="none" stroke="{c["paper"]}" stroke-width="{2 * half - 2.7}" stroke-linejoin="round" stroke-linecap="round"/></g></g>'
+        hatch += g + f'<path class="f" style="animation-delay:{4 + i * .1:.2f}s" d="{d}" fill="none" stroke="url(#hatch)" stroke-width="{2 * half - 2.7}" stroke-linejoin="round" stroke-linecap="round"/></g>'
+        skeleton += g + f'<path class="d" pathLength="100" style="animation-delay:{at:.2f}s;animation-duration:.5s" d="{d}" fill="none" stroke="{c["ink"]}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></g>'
+        loud += g + f'<path class="loud" style="animation-delay:{6 + i * .14:.2f}s" d="{d}" fill="none" stroke="{c["ink"]}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" opacity="0"/></g>'
+        # its own width, marked above
+        if i:
+            out += line(f"M{x0 + (x - gap / 2) * k:.1f} {asc - 26:.1f}V{low + 14:.1f}", "t h", .7 + i * .06, 'opacity=".55"')
+        out += f'<g class="f" style="animation-delay:{4.4 + i * .06:.2f}s">{text(x0 + (x + w / 2) * k, asc - 14, f"{(w + 0) * k:.0f}", 10, c["thin"])}</g>'
+        x += w + gap
+    out += circles + edge + hatch + skeleton + loud
+    out += line(f"M{left:.1f} {low + 6:.1f}V{low + 38:.1f}M{right:.1f} {low + 6:.1f}V{low + 38:.1f}", "t", 4.3)
+    out += measure(round(left, 1), low + 30, round(right, 1), low + 30, f"{right - left:.0f}", c, 4.5)
+    out += measure(L + 28, round(xh, 1), L + 28, round(low, 1), f"{low - xh:.0f}", c, 4.6, -1)
+    out += measure(R - 31, round(asc, 1), R - 31, round(low, 1), f"{low - asc:.0f}", c, 4.7, 1)
+    out += f'<g class="f" style="animation-delay:4.9s">{text(W / 2, 330, LINE, 20, c["ink"])}</g>'
+    # the pen: a cross hair that follows the drawing
+    frames = "".join(f"{(1 + i * .3 + .1) / 4 * 100:.1f}%{{transform:translate({sx - stops[0]:.1f}px,{(-34, 6, -28, 10, -22, 4, -30, 8)[i]}px)}}" for i, sx in enumerate(stops))
+    out += (f'<g class="pen" opacity="0"><path d="M{stops[0]:.1f} 30V{FIGS}M{L - 900} {base - 38}H{R + 900}" stroke="{c["red"]}" stroke-width=".8" opacity=".75"/><circle cx="{stops[0]:.1f}" cy="{base - 38}" r="7" fill="none" stroke="{c["red"]}" stroke-width="1.4"/><circle cx="{stops[0]:.1f}" cy="{base - 38}" r="1.8" fill="{c["red"]}"/></g>')
+    css = (f".pen{{animation:pen 4s ease-in-out}}@keyframes pen{{0%{{opacity:0;transform:translate(-120px,-60px)}}12%{{opacity:1}}{frames}90%{{opacity:1}}100%{{opacity:0;transform:translate({stops[-1] - stops[0] + 60:.1f}px,-70px)}}}}"
+           f".loud{{animation:loud 10s ease-in-out infinite}}@keyframes loud{{0%{{opacity:1;stroke-width:1.7}}7%,13%{{opacity:1;stroke-width:{2 * half - .6}}}24%{{opacity:1;stroke-width:1.7}}25%,100%{{opacity:0;stroke-width:1.7}}}}")
+    save("sheet", mode, c, 0, 0, W, FIGS, out, f"taatzone. {LINE}", css)
 
 
-# ---- a window for each plugin ---------------------------------------------------------
+# ---- one figure per plugin, each drawn on 130 x 88 ---------------------------------------------
+def figures(c, at):
+    I, T, A = (lambda d, m="": line(d, "i", at, m)), (lambda d, m="": line(d, "t", at + .4, m)), (lambda d: line(d, "t c", at + .7))
+    P = c["paper"]
+    fill = f'style="fill:{P}"'
+    solid = lambda d: f'<path d="{d}" fill="{P}"/>'
+    move = lambda name, secs, origin, body, more="": f'<g class="f" style="animation-delay:{at + .7:.2f}s"><g style="transform-origin:{origin};animation:{name} {secs}s {at + 1.2:.2f}s ease-in-out infinite {more}">{body}</g></g>'
+    circle = lambda x, y, r: f"M{x - r} {y}a{r} {r} 0 1 1 {2 * r} 0a{r} {r} 0 1 1-{2 * r} 0"
+    ticks = "".join(f'<path class="t" d="M65 21v{6 if i % 3 == 0 else 3}" transform="rotate({i * 30} 65 50)"/>' for i in range(12))
+    return {
+        "quicknotes": I("M30 74L46 16H96L80 74z") + T("M26 78L30 74H80L84 78M80 74L96 16L100 20L84 78H26") + T("M50 28h34M47 39h34M44 50h20") + "".join(f'<path class="i" d="M{51 + i * 9} 13v7"/>' for i in range(5))
+                      + move("write", 3.2, "0 0", solid("M62 60l28-28 6 6-28 28-9 3z") + '<path class="i" d="M62 60l28-28 6 6-28 28-9 3zM62 60l6 6M86 36l6 6"/>'),
+        "boottime": I(circle(65, 50, 32)) + T(circle(65, 50, 36)) + I("M60 14V7h10v7M58 7h14M90 23l5-5M92 15l6 6") + f'<g class="f" style="animation-delay:{at + .5:.2f}s">{ticks}</g>' + A("M65 4V90M22 50H108")
+                    + f'<g class="f" style="animation-delay:{at + .7:.2f}s"><g style="transform-origin:65px 50px;animation:turn 6s {at + 1.2:.2f}s linear infinite"><path class="i" d="M65 58V25M61 31l4-7 4 7"/></g></g><circle cx="65" cy="50" r="3" fill="{c["ink"]}"/>',
+        "subscriptions": I("M32 18H98V78H32zM32 32H98") + "".join(f'<path class="i" d="M{x} 12v11"/>' for x in (45, 65, 85)) + T("M45 32V78M58 32V78M72 32V78M85 32V78M32 47H98M32 63H98")
+                         + "".join(f'<path d="M{x} {y}h{w}v{h}h-{w}z" fill="{c["ink"]}" style="animation:due 6s {at + 1.2 + i * .8:.2f}s steps(1) infinite" opacity="0"/>' for i, (x, y, w, h) in enumerate(((47, 34, 9, 11), (74, 49.5, 9, 11), (34, 65.5, 9, 10), (87, 34, 9, 11)))),
+        "plantcare": I("M42 54H88L82 82H48zM39 48H91V54H39z") + T("M44 60H86M45 66H85M47 72H83", 'stroke-dasharray="3 3"').replace('class="t d" pathLength="100"', 'class="t h f"') + A("M65 2V88")
+                     + move("sway", 5, "65px 48px", '<path class="i" d="M65 48V16M65 40C50 40 43 32 42 22c12 0 22 6 23 18M65 32c1-12 10-19 23-19c0 12-9 19-23 19M65 20c-5-4-6-10-2-16c5 4 6 10 2 16"/><path class="t" d="M65 40L48 27M65 32L82 18"/>')
+                     + f'<path style="animation:drip 2.6s {at + 1.2:.2f}s ease-in infinite" opacity="0" d="M103 24q5 7 5 10a5 5 0 0 1-10 0q0-3 5-10z" fill="{c["ink"]}"/>',
+        "noisemeter": I("M22 14H108V78H22z") + T("M27 19H103V62H27z") + I("M36 54A34 34 0 0 1 94 54") + "".join(f'<path class="t" d="M65 24v5" transform="rotate({a} 65 62)"/>' for a in range(-48, 49, 12)) + I(circle(65, 70, 4))
+                      + f'<g class="f" style="animation-delay:{at + .7:.2f}s"><g style="transform-origin:65px 66px;animation:needle 3.1s {at + 1.2:.2f}s ease-in-out infinite"><path class="i" d="M65 66V29"/></g></g>',
+        "hardwarewatch": I("M38 22H88V72H38z") + T("M46 30H80V64H46z") + "".join(f'<path class="i" d="M{44 + i * 9.5:.1f} 22v-7M{44 + i * 9.5:.1f} 72v7M38 {28 + i * 9.5:.1f}h-7M88 {28 + i * 9.5:.1f}h7"/>' for i in range(5)) + f'<path d="M50 56l5 5M55 56l-5 5" stroke="{c["red"]}" stroke-width="2"/>'
+                         + move("look", 7, "0 0", f'<circle class="i" cx="78" cy="38" r="15" {fill} fill-opacity=".75"/><path class="t" d="M69 38h18M78 29v18"/><path class="i" style="stroke-width:3" d="M89 49l14 14"/>'),
+        "sleepreport": I("M24 70H92L98 76H18z") + T("M34 70v3M44 70v3M54 70v3M64 70v3M74 70v3") + T("M50 28A44 44 0 0 1 95 48", "") + I(circle(90, 69, 2.6))
+                       + move("lid", 7, "90px 69px", '<path class="i" d="M90 67L104 12L108 13L94 68"/>') + f'<g class="f" style="animation-delay:{at + .9:.2f}s"><path class="t h" d="M90 69L104 12M90 69L36 50"/></g>',
+        "shutdownreport": I("M42 10H88V80H42z") + T("M47 15H83V75H47z") + I("M56 24H74V66H56z") + "".join(f'<path class="t" d="{circle(65, y, 2)}"/>' for y in (19.5, 70.500)) + A("M65 3V87M30 45H100")
+                          + f'<g class="f" style="animation-delay:{at + .7:.2f}s"><g style="transform-origin:65px 45px;animation:flip 6s {at + 1.2:.2f}s ease-in-out infinite"><path class="i" {fill} d="M59 45V29h12v16z"/><path class="t" d="M62 33h6M62 37h6"/></g></g>',
+        "foothold": I("M38 40H92V80H38z") + T("M43 45H87V75H43z") + I(circle(65, 57, 5) + "M62.500 61L61 70H69L67.500 61") + A("M65 2V88M30 60H100")
+                    + move("shackle", 6, "0 0", f'<path class="i" d="M47 40V26A18 18 0 0 1 83 26V40H76V26A11 11 0 0 0 54 26V40z"/>'),
+        "scopewatch": I("M62 50L44 84M66 50L66 84M70 50L88 84M53 67H79") + A("M22 48H112") + T("M100 48A36 36 0 0 0 96 31")
+                      + move("aim", 7, "66px 48px", f'<path class="i" {fill} d="M36 50L88 28L93 40L41 62zM88 25L104 18L111 35L95 42zM36 52L29 55L32 62L39 59"/><path class="t" d="M50 44l5 12M74 34l5 12"/>')}
+
+
+MOVES = """@keyframes write{0%,100%{transform:translate(-14px,-6px)}25%{transform:translate(4px,-6px)}30%{transform:translate(-16px,4px)}60%{transform:translate(2px,4px)}}@keyframes turn{to{transform:rotate(1turn)}}
+@keyframes due{0%{opacity:1}55%,100%{opacity:0}}@keyframes sway{50%{transform:rotate(3.5deg)}}@keyframes drip{0%{opacity:0;transform:translateY(-10px)}20%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(36px)}}
+@keyframes needle{0%,100%{transform:rotate(-38deg)}18%{transform:rotate(22deg)}30%{transform:rotate(-4deg)}52%{transform:rotate(40deg)}70%{transform:rotate(6deg)}84%{transform:rotate(18deg)}}
+@keyframes look{0%,100%{transform:none}35%,60%{transform:translate(-25px,20px)}80%{transform:translate(-30px,-8px)}}@keyframes lid{0%,15%,90%,100%{transform:none}45%,65%{transform:rotate(-84deg)}}
+@keyframes flip{0%,40%,100%{transform:none}46%,92%{transform:scaleY(-1)}}@keyframes shackle{0%,30%,100%{transform:none}42%,75%{transform:translateY(-9px)}}@keyframes aim{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-14deg)}}
+@keyframes back{to{transform:rotate(-1turn)}}@keyframes tile{0%,30%,100%{transform:none}45%,85%{transform:translateX(-14px)}}@keyframes scroll{0%,20%,100%{transform:none}50%,75%{transform:translateY(-9px)}}"""
+
+
 def cuts(n):
-    """Slices for n things side by side. The outer two also take in the sky beside the building."""
     w = (R - L) / n
-    return [(0 if i == 0 else L + i * w, W if i == n - 1 else L + (i + 1) * w, L + i * w, w) for i in range(n)]
+    return [(0 if i == 0 else round(L + i * w), W if i == n - 1 else round(L + (i + 1) * w), L + (i + .5) * w) for i in range(n)]
 
 
-def windows(mode, c):
-    night, columns = mode == "night", cuts(COLS)
-    for i in range(ROWS * COLS):
-        x0, x1, x, w = columns[i % COLS]
-        y = ROOF + 14 + i // COLS * FLOOR
-        p = PLUGINS[i] if i < len(PLUGINS) else None
-        wx, wy, ww, wh = x + 14, y + 16, w - 28, 96
-        out = scene(c) + rect(wx - 6, wy - 6, ww + 12, wh + 12, c["frame"] if night else c["trim"])
-        if p:
-            out += f'<svg x="{wx:g}" y="{wy}" width="{ww:g}" height="{wh}" viewBox="0 0 112 100" preserveAspectRatio="xMidYMid slice">{(ROOT / "src/rooms" / (p["id"] + ".svg")).read_text().strip()}</svg>'
-            if night:  # lights come on one after another, and now and then somebody turns theirs off
-                order = i * 7 % 10
-                out += rect(wx, wy, ww, wh, "#150c2e", f'class="dark" style="animation:lights .5s {1.2 + order * .22:.2f}s steps(3) backwards,nap 40s {8 + order * 4}s steps(1) infinite" opacity="0"')
-            else:      # blinds roll up
-                slats = "".join(rect(wx, wy + k * 12, ww, 11, "#fff6e0") + rect(wx, wy + k * 12 + 10, ww, 2, "#e3cfa6") for k in range(8))
-                out += (f'<svg x="{wx:g}" y="{wy}" width="{ww:g}" height="{wh}" viewBox="{wx:g} {wy} {ww:g} {wh}"><g style="animation:blind 1.1s {.4 + i * .13:.2f}s cubic-bezier(.5,0,.2,1) both">{slats}</g>'
-                        f'<path d="M{wx + 14:g} {wy + wh}l46-{wh}h16l-46 {wh}z" fill="#fff" opacity=".16"/></svg>')
+def gear(x, y, r, teeth):
+    pts = []
+    for i in range(teeth):
+        for off, rr in ((-.30, r), (-.17, r + 6), (.17, r + 6), (.30, r)):
+            a = (i + off) / teeth * math.tau
+            pts.append(f"{x + rr * math.cos(a):.1f} {y + rr * math.sin(a):.1f}")
+    return "M" + "L".join(pts) + "z"
+
+
+WORKS = [("web", "Web apps"), ("auto", "Automation"), ("linux", "Linux desktops"), ("email", "email me")]
+TITLES = [("site", "WEBSITE", "taatzone.com", URL), ("linkedin", "LINKEDIN", "in/taatzone", None), ("x", "X", "taatzone", None), ("reddit", "REDDIT", "u/taatzone", None), ("kofi", "KO-FI", "taatzone", None)]
+
+
+def drawings(mode, c):
+    for i, p in enumerate(PLUGINS):
+        x0, x1, mid = cuts(5)[i % 5]
+        y = FIGS + i // 5 * ROW
+        at = 1.4 + i * .22
+        out = text(mid - 74, y + 17, f"FIG. {i + 1}", 10, c["thin"], "start")
+        if p["status"] != "listed":
+            out += text(mid + 74, y + 17, "IN REVIEW" if p["status"] == "review" else "NEW", 10, c["red"], "end")
+        out += f'<svg x="{mid - 68:g}" y="{y + 24}" width="136" height="92" viewBox="0 0 130 88" overflow="visible">{figures(c, at)[p["id"]]}</svg>'
+        out += text(mid, y + 140, p["name"], 14.5, c["ink"])
+        save(f"fig-{p['id']}", mode, c, x0, y, x1 - x0, ROW, out, f"{p['name']}: {p['line']}", MOVES)
+    for i, ((key, label), (x0, x1, mid)) in enumerate(zip(WORKS, cuts(4))):
+        y, at = WORK, 3.4 + i * .25
+        if key == "email":
+            out = f'<rect x="{mid - 86:g}" y="{y + 16}" width="172" height="{TITLE - WORK - 32}" fill="{c["plate"]}"/><rect x="{mid - 81:g}" y="{y + 21}" width="162" height="{TITLE - WORK - 42}" fill="none" stroke="{c["plateink"]}" stroke-width=".9"/>'
+            out += f'<path class="d" pathLength="100" style="animation-delay:{at}s" d="M{mid - 27:g} {y + 38}h54v35h-54zl27 20 27-20" fill="none" stroke="{c["plateink"]}" stroke-width="2" stroke-linejoin="round"/>' + text(mid, y + 101, label, 18, c["plateink"])
         else:
-            out += rect(wx, wy, ww, wh, "#150c2e" if night else "#8fb8c9") + text(wx + ww / 2, wy + 54, 15, c["label"], "to let", 600)
-        out += rect(wx - 11, wy + wh + 4, ww + 22, 8, c["trim"])
-        name = p["name"] if p else "Next plugin"
-        out += text(wx + ww / 2, wy + wh + 31, 15.5, c["label"] if night else "#fff", name, 650)
-        css = "@keyframes lights{from{opacity:.94}}@keyframes nap{0%{opacity:.8}7%,100%{opacity:0}}@keyframes blind{from{transform:none}to{transform:translateY(-88px)}}"
-        save(f"window-{p['id'] if p else i}", mode, x0, y, x1 - x0, FLOOR, out, f"{name}: {p['line']}" if p else name, css)
+            if key == "web":
+                art = line("M16 6H124V74H16zM16 18H124", "i", at) + '<path class="i" d="M22 12h.1M28 12h.1M34 12h.1" style="stroke-width:3"/><clipPath id="w"><path d="M17 19H123V73H17z"/></clipPath><g clip-path="url(#w)"><g style="animation:scroll 7s 5s ease-in-out infinite"><path class="i" d="M24 26H70V52H24z"/><path class="t" d="M24 26L70 52M70 26L24 52M78 28h38M78 36h38M78 44h26M24 60h28v18h-28zM58 60h28v18h-28zM92 60h24v18h-24z"/></g></g>'
+            elif key == "auto":
+                art = (f'<g style="transform-origin:50px 43px;animation:turn 14s linear infinite">{line(gear(50, 43, 26, 14), "i", at)}<path class="t" d="M50 25v36M32 43h36"/><circle class="t" cx="50" cy="43" r="18"/></g><g style="transform-origin:100px 43px;animation:back 9s linear infinite">{line(gear(100, 43, 15.5, 9), "i", at + .3)}<circle class="t" cx="100" cy="43" r="9"/></g>'
+                       f'<circle class="i" cx="50" cy="43" r="5"/><circle class="i" cx="100" cy="43" r="4"/>' + line("M8 43H132M50 2V84M100 12V74", "t c", at + .5))
+            else:
+                art = line("M20 4H120V64H20zM60 64L56 76H84L80 64M46 76H94", "i", at) + line("M25 9H115V59H25z", "t", at + .3) + '<path class="t" d="M25 15H115"/><path class="i" d="M29 19H67V55H29z"/><g style="animation:tile 6s 5s ease-in-out infinite"><path class="i" d="M86 19H111V35H86zM86 39H111V55H86z"/></g><path class="t" d="M33 25h18M33 31h26M33 37h14M33 43h22"/>'
+            out = f'<g class="f" style="animation-delay:{at:.2f}s"><svg x="{mid - 70:g}" y="{y + 14}" width="140" height="86" viewBox="0 0 140 86">{art}</svg></g>' + text(mid, y + 122, label, 17, c["ink"])
+        save(f"work-{key}", mode, c, x0, y, x1 - x0, TITLE - WORK, out, label, MOVES)
+    for (key, label, value, _), (x0, x1, mid) in zip(TITLES, cuts(5)):
+        out = text(mid - 72, TITLE + 18, label, 10, c["thin"], "start") + text(mid - 72, TITLE + 41, value, 16, c["ink"], "start")
+        save(f"title-{key}", mode, c, x0, TITLE, x1 - x0, END - TITLE, out, f"{label.capitalize()}: {value}")
 
 
-# ---- the ground floor: what I do for other people --------------------------------------
-def shops(mode, c):
-    top, ink = SHOPS, c["ink"]
-    goods = {
-        "web": ("Web apps", "#ff5c7a", lambda x: f'<rect x="{x - 48}" y="{top + 66}" width="96" height="62" rx="5" fill="#fff"/><path d="M{x - 48} {top + 80}v-9q0-5 5-5h86q5 0 5 5v9z" fill="#5b6cff"/><g fill="#fff"><circle cx="{x - 40}" cy="{top + 73}" r="2.5"/><circle cx="{x - 32}" cy="{top + 73}" r="2.5"/></g><rect x="{x - 40}" y="{top + 88}" width="34" height="32" fill="#ffd21f"/><path d="M{x + 2} {top + 92}h38M{x + 2} {top + 102}h38M{x + 2} {top + 112}h24" stroke="#c3b9dd" stroke-width="5"/><path class="cur" d="M{x + 14} {top + 104}l16 7-7 2-3 7z" fill="{ink}" stroke="#fff" stroke-width="1.5"/>'),
-        "auto": ("Automation", "#2fb7a5", lambda x: f'<g class="belt"><rect x="{x - 118}" y="{top + 88}" width="24" height="24" fill="#d28b54"/><rect x="{x - 58}" y="{top + 88}" width="24" height="24" fill="#d28b54"/><rect x="{x + 2}" y="{top + 88}" width="24" height="24" fill="#d28b54"/><rect x="{x + 62}" y="{top + 88}" width="24" height="24" fill="#d28b54"/><path d="M{x - 106} {top + 88}v24M{x - 46} {top + 88}v24M{x + 14} {top + 88}v24M{x + 74} {top + 88}v24" stroke="#ffe2ad" stroke-width="4"/></g><rect x="{x - 70}" y="{top + 112}" width="140" height="8" fill="#5b5470"/><g class="arm"><path d="M{x} {top + 60}v20" stroke="#ff6b4a" stroke-width="7"/><path d="M{x - 11} {top + 86}v-6h22v6" fill="none" stroke="#ff6b4a" stroke-width="5"/></g>'),
-        "linux": ("Linux desktops", "#5b6cff", lambda x: f'<g class="sw"><ellipse cx="{x}" cy="{top + 98}" rx="25" ry="31" fill="#1b1a26"/><ellipse cx="{x}" cy="{top + 105}" rx="16" ry="22" fill="#fff"/><circle cx="{x - 7}" cy="{top + 80}" r="5.5" fill="#fff"/><circle cx="{x + 7}" cy="{top + 80}" r="5.5" fill="#fff"/><circle cx="{x - 5}" cy="{top + 81}" r="2.3"/><circle cx="{x + 5}" cy="{top + 81}" r="2.3"/><path d="M{x - 7} {top + 87}h14l-7 8z" fill="#ffb01f"/></g><path d="M{x - 22} {top + 129}q8-8 18 0zM{x + 4} {top + 129}q10-8 18 0z" fill="#ffb01f"/>')}
-    css = ("@keyframes belt{to{transform:translateX(60px)}}.belt{animation:belt 3s linear infinite}@keyframes arm{50%{transform:translateY(7px)}}.arm{animation:arm 1.5s ease-in-out infinite}"
-           "@keyframes cur{40%,60%{transform:translate(-34px,-10px)}}.cur{animation:cur 5s ease-in-out infinite}@keyframes tip{50%{transform:rotate(-4deg)}}.open{animation:tip 3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}")
-    parts = cuts(4)
-    for (key, (name, k, draw)), (x0, x1, x, w) in zip(goods.items(), parts):
-        a, b = x + 8, w - 16
-        cx = a + b / 2
-        clip = f'<clipPath id="g"><rect x="{a:g}" y="{top + 44}" width="{b:g}" height="88"/></clipPath>'
-        out = scene(c) + clip + rect(a, top + 34, b, 142, c["shop"]) + f'<g clip-path="url(#g)">{rect(a + 8, top + 44, b - 16, 86, "#bfe9f2" if mode == "day" else "#ffc46b")}{draw(round(cx, 1))}</g>'
-        out += rect(a + 8, top + 130, b - 16, 6, k)
-        n = 8
-        out += "".join(f'<path d="M{a - 4 + j * (b + 8) / n:.1f} {top + 14}h{(b + 8) / n:.1f}v26a{(b + 8) / n / 2:.2f} 9 0 0 1-{(b + 8) / n:.1f} 0z" fill="{k if j % 2 == 0 else "#fff"}"/>' for j in range(n))
-        out += text(cx, top + 161, 18, ink, name, 750)
-        save(f"shop-{key}", mode, x0, top, x1 - x0, STREET - top, out, name, css)
-    x0, x1, x, w = parts[3]
-    cx = x + w / 2 - 4
-    out = scene(c) + f'<path d="M{cx - 72} {STREET}V{top + 84}a72 66 0 0 1 144 0V{STREET}z" fill="{c["frame"]}"/><path d="M{cx - 62} {STREET}V{top + 86}a62 58 0 0 1 124 0V{STREET}z" fill="#ff6b4a"/><path d="M{cx - 50} {top + 80}a50 44 0 0 1 100 0z" fill="{"#ffe08a" if mode == "night" else "#bfe9f2"}"/><path d="M{cx} {top + 36}v44" stroke="#ff6b4a" stroke-width="6"/>'
-    out += f'<g class="open"><path d="M{cx - 14} {top + 96}l14-10 14 10" fill="none" stroke="#fff" stroke-width="2"/><rect x="{cx - 46}" y="{top + 96}" width="92" height="30" rx="4" fill="#fffaf0"/>{text(cx, top + 117, 18, "#c93a30", "email me", 800)}</g><rect x="{cx - 26}" y="{top + 140}" width="52" height="9" rx="4" fill="#7a1f1a"/><circle cx="{cx + 48}" cy="{top + 136}" r="5" fill="#ffd21f"/>'
-    save("shop-door", mode, x0, top, x1 - x0, STREET - top, out, "Email me", css)
-
-
-# ---- the street, and the train under it -------------------------------------------------
-def street(mode, c):
-    y, night = STREET, mode == "night"
-    def car(col, flip=False):
-        beam = '<path d="M92-14l120-14v34z" fill="#fff3b0" opacity=".28"/>' if night else ""
-        return (f'<g transform="{"scale(-1 1)" if flip else ""}">{beam}<path d="M0-6v-14q0-6 8-7l12-3 12-15q3-3 8-3h22q5 0 8 4l10 14 8 2q6 2 6 8v14z" fill="{col}"/><path d="M27-30l8-11h10v11zM50-30v-11h11l8 11z" fill="{"#ffe08a" if night else "#d8f3ff"}"/>'
-                + "".join(f'<g transform="translate({wx} -6)"><circle r="9" fill="#17131f"/><path class="wheel" d="M-6 0h12M0-6v12" stroke="#a9a3b8" stroke-width="2.5"/></g>' for wx in (22, 73)) + '<circle cx="92" cy="-17" r="3" fill="#fff3b0"/></g>')
-    out = rect(0, y, W, 24, c["pave"]) + rect(0, y + 22, W, 5, c["frame"], 'opacity=".5"') + rect(0, y + 26, W, METRO - y - 26, c["road"])
-    out += f'<path d="M0 {y + 64}H{W}" stroke="{c["line"]}" stroke-width="4" stroke-dasharray="34 26"/>'
-    out += f'<g class="go2"><g transform="translate(0 {y + 58})">{car("#ffd21f", True)}</g></g><g class="go1"><g transform="translate(0 {y + 98})">{car("#2fb7a5")}</g></g>'
-    css = (".go1{transform:translateX(250px);animation:go1 11s linear -4s infinite}@keyframes go1{from{transform:translateX(-240px)}to{transform:translateX(1100px)}}"
-           ".go2{transform:translateX(690px);animation:go2 14s linear -5s infinite}@keyframes go2{from{transform:translateX(1120px)}to{transform:translateX(-240px)}}"
-           ".wheel{animation:spin 0.7s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}")
-    save("street", mode, 0, y, W, METRO - y, out, "The street outside", css)
-
-
-CARS = [("site", "taatzone.com", URL), ("linkedin", "linkedin", None), ("x", "x", None), ("reddit", "reddit", None), ("kofi", "ko-fi", None)]
-
-
-def train(mode, c):
-    y = METRO
-    n = len(CARS)
-    globe = '<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c-6 6-6 14 0 20M12 2c6 6 6 14 0 20"/></g>'
-    # behind the train: tunnel lights rushing past
-    lights = '<g class="rush">' + "".join(rect(k * 88 - 88, y + 22, 40, 5, c["lamp"]) for k in range(12)) + "</g>"
-    for i, ((key, label, _), (x0, x1, x, w)) in enumerate(zip(CARS, cuts(n))):
-        a, b = x + (0 if i else -44), w + (44 if i in (0, n - 1) else 0)
-        out = rect(0, y, W, 128, c["soil"]) + rect(0, y + 12, W, 104, c["tunnel"]) + lights + rect(0, y + 106, W, 4, "#8b8398")
-        body = "#f4f1ea"
-        if i == 0:
-            shape = f'M{a + 16:g} {y + 34}H{a + b - 3:g}V{y + 98}H{a + 16:g}q-12 0-12-14V{y + 46}q0-12 12-12z'
-        elif i == n - 1:
-            shape = f'M{a + 3:g} {y + 34}H{a + b - 34:g}q26 4 32 44v8q0 12-12 12H{a + 3:g}z'
-        else:
-            shape = f'M{a + 3:g} {y + 34}H{a + b - 3:g}V{y + 98}H{a + 3:g}z'
-        out += f'<path d="{shape}" fill="{body}"/>' + f'<clipPath id="t"><path d="{shape}"/></clipPath><g clip-path="url(#t)">{rect(a, y + 84, b, 7, "#ff5c4a")}</g>'
-        if i < n - 1:
-            out += rect(a + b - 3, y + 78, 6, 8, "#3a3348")
-        else:
-            out += f'<path d="M{a + b - 32:g} {y + 44}q16 6 21 28h-21z" fill="#bfeaff"/><circle cx="{a + b - 12:g}" cy="{y + 86}" r="4" fill="#fff3b0"/><path d="M{a + b - 6:g} {y + 86}L{W} {y + 66}V{y + 106}z" fill="#fff3b0" opacity=".35"/>'
-        out += "".join(f'<g transform="translate({wx:g} {y + 100})"><circle r="7" fill="#17131f"/><path class="wheel" d="M-4 0h8" stroke="#a9a3b8" stroke-width="2"/></g>' for wx in (x + 24, x + 38, x + w - 38, x + w - 24))
-        cx = x + w / 2 - (6 if i == n - 1 else 0)
-        icon = globe if key == "site" else ICONS[key]
-        size = 15 if key == "site" else 16
-        half = len(label) * size * .29 + 14
-        out += f'<svg x="{cx - half:g}" y="{y + 48}" width="24" height="24" viewBox="0 0 24 24" fill="#2a1a4e" color="#2a1a4e">{icon}</svg>' + text(cx - half + 31, y + 66, size, "#2a1a4e", label, 750, "start")
-        css = ".rush{animation:rush .8s linear infinite}@keyframes rush{to{transform:translateX(88px)}}.rush{animation-direction:reverse}.wheel{animation:spin .5s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}"
-        save(f"train-{key}", mode, x0, y, x1 - x0, 128, out, label, css)
-
-
-# ---- the page ------------------------------------------------------------------------------
 def readme():
-    def pic(name, width, alt, href):
-        return (f'<a href="{href}"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/{name}-night.svg"><img align="top" src="assets/{name}-day.svg" width="{width:g}%" alt="{escape(alt)}"></picture></a>')
-
-    def share(cut):
-        return int((cut[1] - cut[0]) / W * 10000) / 100
-    # no spaces between the slices, or the building would come apart
-    art = pic("sky", 100, f"taatzone: {site.SITE['tagline']}", f"{URL}/about/")
-    col = cuts(COLS)
-    for i in range(ROWS * COLS):
-        p = PLUGINS[i] if i < len(PLUGINS) else None
-        art += pic(f"window-{p['id'] if p else i}", share(col[i % COLS]), f"{p['name']}: {p['line']}" if p else "To let", p["repo"] if p else f"{URL}/projects/")
-    four = cuts(4)
-    for key, alt, cut in (("web", "Web apps", four[0]), ("auto", "Automation", four[1]), ("linux", "Linux desktops", four[2]), ("door", "Email me", four[3])):
-        art += pic(f"shop-{key}", share(cut), alt, "mailto:hello@taatzone.com" if key == "door" else f"{URL}/about/#work")
-    art += pic("street", 100, "", f"{URL}/projects/")
-    for (key, label, url), cut in zip(CARS, cuts(len(CARS))):
-        art += pic(f"train-{key}", share(cut), label, url or LINKS[key]["url"])
-    rows = "\n".join(f"| [{p['name']}]({p['repo']}) | {p['line']} | {dict(listed='listed', review='in review', new='new')[p['status']]} |" for p in reversed(PLUGINS))
+    def pic(name, cut, alt, href):
+        return (f'<a href="{href}"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/{name}-night.svg"><img align="top" src="assets/{name}-day.svg" width="{int((cut[1] - cut[0]) / W * 100000) / 1000:g}%" alt="{escape(alt)}"></picture></a>')
+    # no spaces between the slices, or the sheet would come apart
+    art = pic("sheet", (0, W), f"taatzone. {LINE}", f"{URL}/about/")
+    for i, p in enumerate(PLUGINS):
+        art += pic(f"fig-{p['id']}", cuts(5)[i % 5], f"{p['name']}: {p['line']}", p["repo"])
+    for (key, label), cut in zip(WORKS, cuts(4)):
+        art += pic(f"work-{key}", cut, label, "mailto:hello@taatzone.com" if key == "email" else f"{URL}/about/#work")
+    for (key, label, value, url), cut in zip(TITLES, cuts(5)):
+        art += pic(f"title-{key}", cut, f"{label.capitalize()}: {value}", url or LINKS[key])
+    status = dict(listed="Listed", review="In review", new="New")
+    rows = "\n".join(f"| {i + 1} | **[{p['name']}]({p['repo']})** | {p['line'][0].upper() + p['line'][1:]} | {status[p['status']]} |" for i, p in enumerate(PLUGINS))
     (ROOT / "README.md").write_text(f"""<!-- Generated: python3 scripts/build.py -->
 <p align="center">{art}</p>
 
 <details>
-<summary><b>Who lives in the {site.NUMBERS[len(PLUGINS)]} windows</b></summary>
+<summary><b>Key to the figures</b></summary>
 <br>
 
-| plugin | what it does | [marketplace](https://omarchyplugins.com) |
-|:---|:---|:---|
+{site.NUMBERS[len(PLUGINS)].capitalize()} plugins for the [Omarchy](https://omarchy.org) desktop. [See them all running]({URL}/projects/).
+
+| Fig. | Plugin | What it does | [Marketplace](https://omarchyplugins.com) |
+|---:|:---|:---|:---|
 {rows}
-
-They're bar plugins for [Omarchy](https://omarchy.org). [See them all run](https://taatzone.com/projects/), or install one with:
-
-```
-omarchy plugin add https://github.com/taatzone/omarchy-<name> --enable
-```
 
 </details>
 """)
 
 
 if __name__ == "__main__":
+    known = figures(NIGHT, 0)
+    if len(PLUGINS) != 10 or any(p["id"] not in known for p in PLUGINS):
+        raise SystemExit("The sheet has room for ten figures. A new plugin needs a drawing in figures() and a place in the layout.")
     for old in OUT.glob("*.svg"):
         old.unlink()
     for mode, colours in (("night", NIGHT), ("day", DAY)):
-        for part in (sky, windows, shops, street, train):
-            part(mode, colours)
+        sheet(mode, colours)
+        drawings(mode, colours)
     readme()
-    print(f"built the building: {len(PLUGINS)} windows, {len(list(OUT.glob('*.svg')))} pictures")
