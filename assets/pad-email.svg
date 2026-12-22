@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="174.67" height="92" viewBox="0 0 174.67 92" role="img" aria-label="email: hello@taatzone.com"><style>text{font-family:ui-monospace,'JetBrains Mono',SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace}
+.w{fill:none;stroke:#14663a;stroke-width:2.2}
+.l{fill:none;stroke:#3dff7a;stroke-width:2.2;stroke-dasharray:1;stroke-dashoffset:0;animation:up .6s ease-in-out backwards}
+.d.l{animation-name:down}
+@keyframes up{from{stroke-dashoffset:1}}@keyframes down{from{stroke-dashoffset:-1}}
+@keyframes on{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#dcb75c"/><stop offset=".6" stop-color="#c79c40"/><stop offset="1" stop-color="#9c7426"/></linearGradient></defs>
+<rect x="0" width="142.67" height="92" fill="#052413"/>
+<path d="M4.00 92V7a7 7 0 0 1 7 -7h110.67a7 7 0 0 1 7 7V92z" fill="url(#g)"/>
+<svg x="50.33" y="14" width="32" height="32" viewBox="0 0 24 24" fill="#1d1502" color="#1d1502"><path d="M1.5 4.5h21v15h-21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m2 5.5 10 7.5 10-7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+<text x="66.33" y="70" text-anchor="middle" font-size="17" font-weight="700" fill="#1d1502">email</text></svg>

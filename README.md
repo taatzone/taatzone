@@ -1,46 +1,29 @@
-<!-- The art in assets/ is generated: python3 scripts/build.py -->
-<p align="center">
-  <img src="assets/header.svg" width="100%" alt="TAATZONE: building quiet tools for loud machines">
-</p>
+<!-- Generated: python3 scripts/build.py -->
+<p align="center"><a href="https://taatzone.com/about/"><img align="top" src="assets/top.svg" width="100%" alt="taatzone: building quiet tools for loud machines. I build small things that do one job, keep your data on your machine, and stay out of your way."></a><a href="https://github.com/taatzone/omarchy-quicknotes"><img align="top" src="assets/chip-quicknotes.svg" width="10.0%" alt="Quick Notes"></a><a href="https://github.com/taatzone/omarchy-boottime"><img align="top" src="assets/chip-boottime.svg" width="10.0%" alt="Boot Time"></a><a href="https://github.com/taatzone/omarchy-subscriptions"><img align="top" src="assets/chip-subscriptions.svg" width="10.0%" alt="Subscriptions"></a><a href="https://github.com/taatzone/omarchy-plantcare"><img align="top" src="assets/chip-plantcare.svg" width="10.0%" alt="Plant Care"></a><a href="https://github.com/taatzone/omarchy-noisemeter"><img align="top" src="assets/chip-noisemeter.svg" width="10.0%" alt="Noise Meter"></a><a href="https://github.com/taatzone/omarchy-hardwarewatch"><img align="top" src="assets/chip-hardwarewatch.svg" width="10.0%" alt="Hardware Watch"></a><a href="https://github.com/taatzone/omarchy-sleepreport"><img align="top" src="assets/chip-sleepreport.svg" width="10.0%" alt="Sleep Report"></a><a href="https://github.com/taatzone/omarchy-shutdownreport"><img align="top" src="assets/chip-shutdownreport.svg" width="10.0%" alt="Shutdown Report"></a><a href="https://github.com/taatzone/omarchy-foothold"><img align="top" src="assets/chip-foothold.svg" width="10.0%" alt="Foothold"></a><a href="https://github.com/taatzone/omarchy-scopewatch"><img align="top" src="assets/chip-scopewatch.svg" width="10.0%" alt="Scope Watch"></a><a href="https://taatzone.com/projects/"><img align="top" src="assets/screen.svg" width="100%" alt="10 plugins for the Omarchy bar"></a><a href="https://github.com/taatzone"><img align="top" src="assets/pad-github.svg" width="19.84%" alt="github"></a><a href="https://www.reddit.com/user/taatzone"><img align="top" src="assets/pad-reddit.svg" width="15.07%" alt="reddit"></a><a href="https://x.com/taatzone"><img align="top" src="assets/pad-x.svg" width="15.07%" alt="x"></a><a href="https://www.linkedin.com/in/taatzone"><img align="top" src="assets/pad-linkedin.svg" width="15.07%" alt="linkedin"></a><a href="https://ko-fi.com/taatzone"><img align="top" src="assets/pad-kofi.svg" width="15.07%" alt="ko-fi"></a><a href="https://taatzone.com/about/#work"><img align="top" src="assets/pad-email.svg" width="19.84%" alt="email"></a><a href="https://taatzone.com/about/"><img align="top" src="assets/slot.svg" width="100%" alt="The machine is quiet."></a></p>
 
-<p align="center">
-  <img src="assets/boot.svg" width="100%" alt="Boot log: quicknotes, boottime, subscriptions, plantcare and noisemeter started">
-</p>
-
-<p align="center"><img src="assets/div-plugins.svg" width="100%" alt="ls ~/omarchy-plugins"></p>
-
-<p align="center">
-  <a href="https://github.com/taatzone/omarchy-quicknotes"><img src="assets/card-quicknotes.svg" width="400" alt="Quick Notes"></a>
-  <a href="https://github.com/taatzone/omarchy-boottime"><img src="assets/card-boottime.svg" width="400" alt="Boot Time"></a>
-  <a href="https://github.com/taatzone/omarchy-subscriptions"><img src="assets/card-subscriptions.svg" width="400" alt="Subscriptions"></a>
-  <a href="https://github.com/taatzone/omarchy-plantcare"><img src="assets/card-plantcare.svg" width="400" alt="Plant Care"></a>
-  <a href="https://github.com/taatzone/omarchy-noisemeter"><img src="assets/card-noisemeter.svg" width="400" alt="Noise Meter"></a>
-</p>
-
-<p align="center"><sub>All five are reviewed and listed in the <a href="https://omarchyplugins.com">Omarchy plugin marketplace</a>. Install any of them with<br><code>omarchy plugin add https://github.com/taatzone/omarchy-&lt;name&gt; --enable</code></sub></p>
-
-<p align="center"><img src="assets/div-demos.svg" width="100%" alt="./demo --all"></p>
+<p align="center"><b><a href="https://taatzone.com/about/#work">Turn the card over</a></b> · <a href="https://taatzone.com/projects/">see every plugin run</a></p>
 
 <details>
-<summary><b>&gt; see the plugins run</b></summary>
+<summary><b>What the ten chips do</b></summary>
 <br>
 
-| Quick Notes | Plant Care |
-|:---:|:---:|
-| <img src="assets/demo-quicknotes.gif" width="380" alt="Typing a note into Quick Notes"> | <img src="assets/demo-plantcare.gif" width="380" alt="Adding a plant in Plant Care"> |
-| **Subscriptions** | **Noise Meter** |
-| <img src="assets/demo-subscriptions.gif" width="380" alt="Adding a subscription; totals update"> | <img src="assets/demo-noisemeter.gif" width="380" alt="Noise Meter showing the room level and chart"> |
-| **Boot Time** | |
-| <img src="assets/demo-boottime.gif" width="340" alt="Boot Time card with phases, trend and slowest services"> | <br><b>more coming.</b><br><sub>plugins are the start.</sub> |
+| | plugin | what it does | [marketplace](https://omarchyplugins.com) |
+|:---:|:---|:---|:---|
+| `[@]` | [Scope Watch](https://github.com/taatzone/omarchy-scopewatch) | new bug bounty targets, first | in review |
+| `[#]` | [Foothold](https://github.com/taatzone/omarchy-foothold) | what set itself to run | in review |
+| `[o]` | [Shutdown Report](https://github.com/taatzone/omarchy-shutdownreport) | what held up your shutdown | listed |
+| `[z]` | [Sleep Report](https://github.com/taatzone/omarchy-sleepreport) | what sleep cost your battery | listed |
+| `[!]` | [Hardware Watch](https://github.com/taatzone/omarchy-hardwarewatch) | hardware errors, explained | listed |
+| `[~]` | [Noise Meter](https://github.com/taatzone/omarchy-noisemeter) | room loudness, never records | listed |
+| `[*]` | [Plant Care](https://github.com/taatzone/omarchy-plantcare) | real plants, watered on time | listed |
+| `[$]` | [Subscriptions](https://github.com/taatzone/omarchy-subscriptions) | what you pay, and when | listed |
+| `[^]` | [Boot Time](https://github.com/taatzone/omarchy-boottime) | what slowed your boot | listed |
+| `[=]` | [Quick Notes](https://github.com/taatzone/omarchy-quicknotes) | notes from the bar | listed |
+
+They're bar plugins for [Omarchy](https://omarchy.org). Install any of them with:
+
+```
+omarchy plugin add https://github.com/taatzone/omarchy-<name> --enable
+```
 
 </details>
-
-<p align="center"><code>&gt; ./connect</code></p>
-<p align="center">
-  <a href="https://taatzone.com"><img src="https://img.shields.io/badge/site-taatzone-0b3d1c?style=flat-square&labelColor=020a04&logo=gnometerminal&logoColor=00ff41" alt="site: taatzone"></a>
-  <a href="https://www.reddit.com/user/taatzone"><img src="https://img.shields.io/badge/reddit-u%2Ftaatzone-0b3d1c?style=flat-square&labelColor=020a04&logo=reddit&logoColor=00ff41" alt="reddit: u/taatzone"></a>
-  <a href="https://x.com/taatzone"><img src="https://img.shields.io/badge/x-@taatzone-0b3d1c?style=flat-square&labelColor=020a04&logo=x&logoColor=00ff41" alt="x: @taatzone"></a>
-  <a href="https://www.linkedin.com/in/taatzone"><img src="https://img.shields.io/badge/linkedin-taatzone-0b3d1c?style=flat-square&labelColor=020a04&logo=linkedin&logoColor=00ff41" alt="linkedin: taatzone"></a>
-</p>
-
-<p align="center"><sub><code>&gt; found a bug or have an idea? open an issue on the repo. a ⭐ keeps the lights on.</code></sub></p>

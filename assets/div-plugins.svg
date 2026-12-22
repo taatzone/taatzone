@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="44" viewBox="0 0 880 44" role="img" aria-label="ls ~/omarchy-plugins">
-<style>text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace; font-size: 16px; } @keyframes blink { 50% { opacity: 0; } } .c { animation: blink 1s step-end infinite; } @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .late { opacity: 1 !important; } }</style>
-<line x1="0" y1="22" x2="880" y2="22" stroke="#0b7a32" stroke-opacity="0.55" stroke-dasharray="2 6"/>
-<rect x="310" y="8" width="260" height="28" rx="6" fill="#020a04" stroke="#0b7a32"/>
-<text x="440" y="27" text-anchor="middle" fill="#00ff41">&gt; ls ~/omarchy-plugins<tspan class="c">_</tspan></text>
-</svg>
