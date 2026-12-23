@@ -25,7 +25,10 @@ URL = site.SITE["url"]
 LINE = "Building quiet tools for loud machines."
 
 W, L, R = 880, 30, 850                          # the sheet, and the drawing area inside its frame
-FIGS, ROW, WORK, TITLE, END = 372, 156, 684, 822, 906
+COLS, ROWS = 4, 3                               # room for twelve figures; an empty last place asks what's next
+FIGS, ROW = 372, 156
+WORK = FIGS + ROWS * ROW
+TITLE, END = WORK + 138, WORK + 222
 
 NIGHT = dict(paper="#0c3158", edge="#0a2a4c", ink="#f2f8ff", thin="#8fbbe6", grid="#ffffff", g1=".045", g2=".10", red="#ffb38a", plate="#f2f8ff", plateink="#0c3158")
 DAY = dict(paper="#fbfcfd", edge="#fbfcfd", ink="#123f7a", thin="#5b86bb", grid="#1d5aa6", g1=".07", g2=".15", red="#c8452b", plate="#123f7a", plateink="#ffffff")
@@ -52,17 +55,17 @@ def frame(c):
         x = L + (R - L) / 8 * (i + .5)
         tick = "".join(f'<path class="t" d="M{L + (R - L) / 8 * i:.1f} {a}v20"/>' for a in (10, END - 30)) if i else ""
         out += tick + "".join(f'<text x="{x:.1f}" y="{y}" font-size="10" text-anchor="middle" fill="{c["thin"]}">{i + 1}</text>' for y in (24, END - 16))
-    for i in range(6):
-        y = 30 + (END - 60) / 6 * (i + .5)
-        tick = "".join(f'<path class="t" d="M{a} {30 + (END - 60) / 6 * i:.1f}h20"/>' for a in (10, R)) if i else ""
-        out += tick + "".join(f'<text x="{x}" y="{y + 4:.1f}" font-size="10" text-anchor="middle" fill="{c["thin"]}">{"ABCDEF"[i]}</text>' for x in (20, W - 20))
+    for i in range(7):
+        y = 30 + (END - 60) / 7 * (i + .5)
+        tick = "".join(f'<path class="t" d="M{a} {30 + (END - 60) / 7 * i:.1f}h20"/>' for a in (10, R)) if i else ""
+        out += tick + "".join(f'<text x="{x}" y="{y + 4:.1f}" font-size="10" text-anchor="middle" fill="{c["thin"]}">{"ABCDEFG"[i]}</text>' for x in (20, W - 20))
     # ruled lines between the figures
-    for y in (FIGS, FIGS + ROW, WORK, TITLE):
+    for y in (*range(FIGS, WORK + 1, ROW), TITLE):
         out += f'<path class="{"i" if y in (FIGS, TITLE) else "t"}" d="M{L} {y}H{R}"/>'
     for i in range(1, 5):
-        out += f'<path class="t" d="M{L + (R - L) / 5 * i:.1f} {FIGS}V{WORK}"/><path class="i" d="M{L + (R - L) / 5 * i:.1f} {TITLE}V{END - 30}"/>'
+        out += f'<path class="i" d="M{L + (R - L) / 5 * i:.1f} {TITLE}V{END - 30}"/>'
     for i in range(1, 4):
-        out += f'<path class="t" d="M{L + (R - L) / 4 * i:.1f} {WORK}V{TITLE}"/>'
+        out += f'<path class="t" d="M{L + (R - L) / 4 * i:.1f} {FIGS}V{TITLE}"/>'
     return out
 
 
@@ -181,10 +184,16 @@ def figures(c, at):
         "foothold": I("M38 40H92V80H38z") + T("M43 45H87V75H43z") + I(circle(65, 57, 5) + "M62.500 61L61 70H69L67.500 61") + A("M65 2V88M30 60H100")
                     + move("shackle", 6, "0 0", f'<path class="i" d="M47 40V26A18 18 0 0 1 83 26V40H76V26A11 11 0 0 0 54 26V40z"/>'),
         "scopewatch": I("M62 50L44 84M66 50L66 84M70 50L88 84M53 67H79") + A("M22 48H112") + T("M100 48A36 36 0 0 0 96 31")
-                      + move("aim", 7, "66px 48px", f'<path class="i" {fill} d="M36 50L88 28L93 40L41 62zM88 25L104 18L111 35L95 42zM36 52L29 55L32 62L39 59"/><path class="t" d="M50 44l5 12M74 34l5 12"/>')}
+                      + move("aim", 7, "66px 48px", f'<path class="i" {fill} d="M36 50L88 28L93 40L41 62zM88 25L104 18L111 35L95 42zM36 52L29 55L32 62L39 59"/><path class="t" d="M50 44l5 12M74 34l5 12"/>'),
+        "events": I("M12 24H76V66H12zM6 66H82L88 73H0zM99 32a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v37a4 4 0 0 1-4 4h-20a4 4 0 0 1-4-4z") + T("M16 28H72V62H16zM102 33H124V66H102zM109 69.5h8") + f'<path class="t h f" style="animation-delay:{at + .7:.2f}s" d="M44 45C54 4 100 2 113 48"/>'
+                  + f'<g style="animation:ring 6s {at + 1.2:.2f}s linear infinite" opacity="0"><path d="M94 42q-4 8 0 16M132 42q4 8 0 16M90 39q-6 11 0 22M136 39q6 11 0 22" fill="none" stroke="{c["red"]}" stroke-width="1.4" stroke-linecap="round"/></g>'
+                  + f'<g class="f" style="animation-delay:{at + .9:.2f}s"><g style="animation:send 6s {at + 1.2:.2f}s ease-in-out infinite"><path class="i" {fill} d="M35 40H53V54H35zM35 44.500H53M40 37.500v4M48 37.500v4"/><path d="M42 47.500h4v4h-4z" fill="{c["red"]}"/></g></g>',
+        "next": f'<g class="f" style="animation-delay:{at + .2:.2f}s"><path class="t" style="stroke-width:.75" d="{circle(65, 30, 19)}{circle(65, 72, 5)}"/></g>' + A("M65 2V88M36 30H94M50 72H80")
+                + f'<path class="f" style="animation-delay:{at + .8:.2f}s" d="M46 30A19 19 0 1 1 71 48Q65 50 65 59" fill="none" stroke="{c["red"]}" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/><circle class="f" style="animation-delay:{at + 1:.2f}s" cx="65" cy="72" r="2.6" fill="{c["red"]}"/>'}
 
 
-MOVES = """@keyframes write{0%,100%{transform:translate(-14px,-6px)}25%{transform:translate(4px,-6px)}30%{transform:translate(-16px,4px)}60%{transform:translate(2px,4px)}}@keyframes turn{to{transform:rotate(1turn)}}
+MOVES = """@keyframes send{0%,18%{transform:none;opacity:1}27%{transform:translate(20px,-27px)}38%{transform:translate(48px,-24px)}48%,88%{transform:translate(69px,4px);opacity:1}93%{transform:translate(69px,4px);opacity:0}94%{transform:none;opacity:0}100%{transform:none;opacity:1}}@keyframes ring{0%,48%{opacity:0}50%{opacity:1}54%{opacity:.2}58%{opacity:1}62%{opacity:.2}66%{opacity:1}74%,100%{opacity:0}}
+@keyframes write{0%,100%{transform:translate(-14px,-6px)}25%{transform:translate(4px,-6px)}30%{transform:translate(-16px,4px)}60%{transform:translate(2px,4px)}}@keyframes turn{to{transform:rotate(1turn)}}
 @keyframes due{0%{opacity:1}55%,100%{opacity:0}}@keyframes sway{50%{transform:rotate(3.5deg)}}@keyframes drip{0%{opacity:0;transform:translateY(-10px)}20%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(36px)}}
 @keyframes needle{0%,100%{transform:rotate(-38deg)}18%{transform:rotate(22deg)}30%{transform:rotate(-4deg)}52%{transform:rotate(40deg)}70%{transform:rotate(6deg)}84%{transform:rotate(18deg)}}
 @keyframes look{0%,100%{transform:none}35%,60%{transform:translate(-25px,20px)}80%{transform:translate(-30px,-8px)}}@keyframes lid{0%,15%,90%,100%{transform:none}45%,65%{transform:rotate(-84deg)}}
@@ -206,14 +215,15 @@ def gear(x, y, r, teeth):
     return "M" + "L".join(pts) + "z"
 
 
+NEXT = "What next? Tell me"
 WORKS = [("web", "Web apps"), ("auto", "Automation"), ("linux", "Linux desktops"), ("email", "email me")]
 TITLES = [("site", "WEBSITE", "taatzone.com", URL), ("linkedin", "LINKEDIN", "in/taatzone", None), ("x", "X", "taatzone", None), ("reddit", "REDDIT", "u/taatzone", None), ("kofi", "KO-FI", "taatzone", None)]
 
 
 def drawings(mode, c):
     for i, p in enumerate(PLUGINS):
-        x0, x1, mid = cuts(5)[i % 5]
-        y = FIGS + i // 5 * ROW
+        x0, x1, mid = cuts(COLS)[i % COLS]
+        y = FIGS + i // COLS * ROW
         at = 1.4 + i * .22
         out = text(mid - 74, y + 17, f"FIG. {i + 1}", 10, c["thin"], "start")
         if p["status"] != "listed":
@@ -221,6 +231,12 @@ def drawings(mode, c):
         out += f'<svg x="{mid - 68:g}" y="{y + 24}" width="136" height="92" viewBox="0 0 130 88" overflow="visible">{figures(c, at)[p["id"]]}</svg>'
         out += text(mid, y + 140, p["name"], 14.5, c["ink"])
         save(f"fig-{p['id']}", mode, c, x0, y, x1 - x0, ROW, out, f"{p['name']}: {p['line']}", MOVES)
+    if len(PLUGINS) < COLS * ROWS:                  # the empty place on the sheet
+        i = len(PLUGINS)
+        x0, x1, mid = cuts(COLS)[i % COLS]
+        y, at = FIGS + i // COLS * ROW, 1.4 + i * .22
+        out = text(mid - 74, y + 17, f"FIG. {i + 1}", 10, c["thin"], "start") + f'<svg x="{mid - 68:g}" y="{y + 24}" width="136" height="92" viewBox="0 0 130 88" overflow="visible">{figures(c, at)["next"]}</svg>' + text(mid, y + 140, NEXT, 14.5, c["red"])
+        save("fig-next", mode, c, x0, y, x1 - x0, ROW, out, NEXT, MOVES)
     for i, ((key, label), (x0, x1, mid)) in enumerate(zip(WORKS, cuts(4))):
         y, at = WORK, 3.4 + i * .25
         if key == "email":
@@ -247,7 +263,9 @@ def readme():
     # no spaces between the slices, or the sheet would come apart
     art = pic("sheet", (0, W), f"taatzone. {LINE}", f"{URL}/about/")
     for i, p in enumerate(PLUGINS):
-        art += pic(f"fig-{p['id']}", cuts(5)[i % 5], f"{p['name']}: {p['line']}", p["repo"])
+        art += pic(f"fig-{p['id']}", cuts(COLS)[i % COLS], f"{p['name']}: {p['line']}", p["repo"])
+    if len(PLUGINS) < COLS * ROWS:
+        art += pic("fig-next", cuts(COLS)[len(PLUGINS) % COLS], NEXT, f"{URL}/about/#work")
     for (key, label), cut in zip(WORKS, cuts(4)):
         art += pic(f"work-{key}", cut, label, "mailto:hello@taatzone.com" if key == "email" else f"{URL}/about/#work")
     for (key, label, value, url), cut in zip(TITLES, cuts(5)):
@@ -273,8 +291,8 @@ def readme():
 
 if __name__ == "__main__":
     known = figures(NIGHT, 0)
-    if len(PLUGINS) != 10 or any(p["id"] not in known for p in PLUGINS):
-        raise SystemExit("The sheet has room for ten figures. A new plugin needs a drawing in figures() and a place in the layout.")
+    if len(PLUGINS) not in (COLS * ROWS - 1, COLS * ROWS) or any(p["id"] not in known for p in PLUGINS):
+        raise SystemExit("The sheet has room for eleven or twelve figures. A new plugin needs a drawing in figures() and a place in the layout.")
     for old in OUT.glob("*.svg"):
         old.unlink()
     for mode, colours in (("night", NIGHT), ("day", DAY)):
