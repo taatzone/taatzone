@@ -17,7 +17,7 @@ Eleven plugins for the [Omarchy](https://omarchy.org) desktop. [See them all run
 | 6 | **[Hardware Watch](https://github.com/taatzone/omarchy-hardwarewatch)** | Hardware errors, explained | Listed |
 | 7 | **[Sleep Report](https://github.com/taatzone/omarchy-sleepreport)** | What sleep cost your battery | Listed |
 | 8 | **[Shutdown Report](https://github.com/taatzone/omarchy-shutdownreport)** | What held up your shutdown | Listed |
-| 9 | **[Foothold](https://github.com/taatzone/omarchy-foothold)** | What set itself to run | In review |
+| 9 | **[Foothold](https://github.com/taatzone/omarchy-foothold)** | What set itself to run | Listed |
 | 10 | **[Scope Watch](https://github.com/taatzone/omarchy-scopewatch)** | New bug bounty targets, first | In review |
 | 11 | **[Events](https://github.com/taatzone/omarchy-events)** | Birthdays and meetings, on time | In review |
 
